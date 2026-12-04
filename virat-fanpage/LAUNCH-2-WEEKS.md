@@ -347,8 +347,9 @@ Use the same template for every carousel: navy background, gold numbers, white t
 
 - [ ] Make one Canva template for stat cards (1080×1920) and one for carousels (1080×1350), then duplicate them for every post
 - [ ] Fact-check every ⚑ on ESPNcricinfo and replace it with the confirmed number
-- [ ] Write one YAML per reel in `edits/` (copy `example.yaml`, then paste in the hook and shot text from above)
-- [ ] Render all 14: `for f in edits/r*.yaml; do python stitch.py render $f; done`
+- [x] One YAML per reel is in `edits/r01…r14`, and draft renders are in `drafts/`
+- [ ] Fix any ⚑ numbers in the YAMLs (see each file's `fact_check:` notes), swap in footage where `swap_for_footage:` suggests it, then re-render:
+      `for f in edits/r*.yaml; do python stitch.py render $f; done`
 - [ ] Add trending audio in-app at posting time, not in the render
 - [ ] Set up Trial Reels for R1, R3 and R8 using the alt hooks
 - [ ] Save the R5 comments before Day 14 to build R14

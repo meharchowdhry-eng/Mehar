@@ -16,6 +16,8 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 W, H, FPS = 1080, 1920, 30
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp"}
 FONT_CANDIDATES = [
@@ -50,6 +52,19 @@ def ff_path(p):
     return str(p).replace("\\", "/").replace(":", r"\:").replace("'", r"\'")
 
 
+_ALIGN = None
+
+
+def center_flag():
+    """ffmpeg >= 6.1 can centre each line of multi-line text; older builds left-align."""
+    global _ALIGN
+    if _ALIGN is None:
+        h = subprocess.run(["ffmpeg", "-hide_banner", "-h", "filter=drawtext"],
+                           capture_output=True, text=True).stdout
+        _ALIGN = ":text_align=C" if "text_align" in h else ""
+    return _ALIGN
+
+
 def text_filter(text, tmp, font, size, y, box=True, color="white", enable=None):
     """drawtext reading from a file, so quotes/colons in captions need no escaping."""
     # wrap to ~88% of frame width (Inter/DejaVu bold average glyph is ~0.56 em)
@@ -58,7 +73,8 @@ def text_filter(text, tmp, font, size, y, box=True, color="white", enable=None):
     tf = Path(tempfile.mkstemp(suffix=".txt", dir=tmp)[1])
     tf.write_text(text, encoding="utf-8")
     f = (f"drawtext=fontfile='{ff_path(font)}':textfile='{ff_path(tf)}':"
-         f"fontsize={size}:fontcolor={color}:x=(w-text_w)/2:y={y}:line_spacing=10")
+         f"fontsize={size}:fontcolor={color}:x=(w-text_w)/2:y={y}:line_spacing=10"
+         f"{center_flag()}")
     f += ":box=1:boxcolor=black@0.55:boxborderw=22" if box else ":borderw=4:bordercolor=black@0.8"
     if enable:
         f += f":enable='{enable}'"
@@ -80,7 +96,14 @@ def fit_filter(mode):
 
 def render_segment(i, clip, cfg, tmp, font):
     """Normalise one clip/image into a 1080x1920/30fps segment with stereo audio."""
-    src = Path(clip["src"])
+    if "card" in clip:  # generated stat card, see cards.py
+        from cards import render_card
+        c = clip["card"]
+        src = render_card(tmp / f"card{i:03d}.png", c.get("big"), c.get("text"), c.get("kicker"),
+                          c.get("theme", cfg.get("theme", "navy")))
+        clip = {"fit": "fill", **clip}
+    else:
+        src = Path(clip["src"])
     if not src.is_absolute():
         src = (cfg["_base"] / src).resolve()
     if not src.exists():

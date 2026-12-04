@@ -3,6 +3,9 @@
 - **[STRATEGY.md](STRATEGY.md)**: the growth playbook. It covers positioning, copyright rules, content pillars, hooks, posting cadence, the 90-day plan and the metrics to watch.
 - **`stitch.py`**: turns a short YAML edit list into a finished 9:16 Reel.
 - **[LAUNCH-2-WEEKS.md](LAUNCH-2-WEEKS.md)**: scripts for the first 14 reels and 6 carousels, with a posting schedule.
+- **`edits/r01…r14-*.yaml`**: ready-to-render edit lists for the 14 launch reels. Fact-check notes are at the bottom of each file.
+- **`drafts/`**: first-draft renders of all 14 reels (stat cards only, silent; add trending audio in-app).
+- **`cards.py`**: the stat-card generator (navy / red / black / gold themes), used by `card:` clips.
 - **`edits/example.yaml`**: a template edit list.
 
 ## Setup
@@ -34,6 +37,7 @@ pip install pyyaml
 |---|---|
 | 16:9 → 9:16 | `fit: blur` places the video over a blurred copy of itself. `fill` centre-crops it. `fit` letterboxes it |
 | Slow-mo / speed-up | `speed: 0.5` (audio pitch is kept) |
+| Generated stat cards | `card: {kicker: "IPL 2016", big: "973", text: "Runs in one season", theme: red}` plus `duration:` |
 | Photos / stat cards | Any `.png/.jpg` with `duration:`. With `fit: fill` it gets a slow push-in |
 | Captions | `text:` per clip. Long lines wrap automatically, and quotes and colons are safe to use |
 | Hook | `hook:` shows over the first `hook_seconds` |
