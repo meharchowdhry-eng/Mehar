@@ -1,52 +1,55 @@
 # Virat Kohli fan page kit
 
-- **[STRATEGY.md](STRATEGY.md)**: the growth playbook. It covers positioning, copyright rules, content pillars, hooks, posting cadence, the 90-day plan and the metrics to watch.
-- **`stitch.py`**: turns a short YAML edit list into a finished 9:16 Reel.
+- **[STRATEGY.md](STRATEGY.md)**: the growth playbook. It covers positioning, rights, where to get batting footage, content pillars, hooks, posting cadence, the 90-day plan and the metrics to watch.
 - **[LAUNCH-2-WEEKS.md](LAUNCH-2-WEEKS.md)**: scripts for the first 14 reels and 6 carousels, with a posting schedule.
-- **`edits/r01…r14-*.yaml`**: ready-to-render edit lists for the 14 launch reels. Fact-check notes are at the bottom of each file.
-- **`drafts/`**: first-draft renders of all 14 reels (stat cards only, silent; add trending audio in-app).
-- **`cards.py`**: the stat-card generator (navy / red / black / gold themes), used by `card:` clips.
-- **`edits/example.yaml`**: a template edit list.
+- **`edits/r01…r14-*.yaml`**: footage-led edit lists for the 14 launch reels. Each clip's `find:` names the exact batting moment to get.
+- **`stitch.py`**: the editor. It turns an edit list plus your clips into a finished 9:16 Reel.
+- **`cards.py`**: the stat-card generator (navy / red / black / gold), used for short `card:` inserts.
+- `edits/stat-only/`, `drafts/stat-only/`: the earlier stats-only versions, kept for reference.
 
 ## Setup
 
 ```bash
 # needs ffmpeg + Python 3.9+
-pip install pyyaml
+pip install pyyaml numpy pillow
 ```
 
-## Make a reel
+## Workflow for a footage-led reel
 
-1. Put your clips in `assets/clips/`, graphics in `assets/stat-cards/` and music in `assets/music/`.
-   Use only footage you have the right to use (see STRATEGY.md §2).
-2. Find the moments you want:
+1. **Collect clips.** Put each reel's clips in `assets/clips/<reel-name>/`, named as in that reel's YAML
+   (e.g. `assets/clips/r01-mcg-82/six-straight.mp4`). See STRATEGY.md §2a for where footage can come from.
+2. **Find the exact moment** in a long video:
    ```bash
-   python stitch.py probe  assets/clips/match.mp4         # duration, size
-   python stitch.py scenes assets/clips/match.mp4 0.35    # lists every camera cut with timestamps
+   python stitch.py sheet match.mp4 2      # contact sheet, one timestamped thumbnail every 2s -> sheets/
+   python stitch.py scenes match.mp4       # every camera cut with its timestamp
    ```
-3. Copy `edits/example.yaml`, then fill in `start`/`end`, the captions and the hook.
-4. Render:
+   Set `start`/`end` in the YAML (seconds within that file). Set the start about 1s before the ball is bowled.
+3. **Pick the song** and save it as `assets/music/<reel-name>.mp3`. `python stitch.py beats song.mp3` shows its tempo.
+   Set `music_start` to the part of the song you want (e.g. 12 seconds before the drop).
+4. **Preview any time.** Missing clips render as "CLIP NEEDED" cards, so you can check the pacing before you have everything:
    ```bash
-   python stitch.py render edits/my-reel.yaml
+   python stitch.py render edits/r01-mcg-82.yaml
    ```
-   You get `out/<name>.mp4` (1080×1920, 30 fps, H.264, AAC, -14 LUFS) and `out/<name>.cover.jpg`.
+5. **Post.** The reels render *without* the song baked in (`music_in_output: false`), and every cut already sits on the
+   beat. In Instagram, add the **same song** from the in-app library at the same start point. You get the
+   licensed in-app audio and an edit that's cut to it.
 
-## What the script does for you
+## Editing features
 
-| Feature | How |
+| In the YAML | What it does |
 |---|---|
-| 16:9 → 9:16 | `fit: blur` places the video over a blurred copy of itself. `fill` centre-crops it. `fit` letterboxes it |
-| Slow-mo / speed-up | `speed: 0.5` (audio pitch is kept) |
-| Generated stat cards | `card: {kicker: "IPL 2016", big: "973", text: "Runs in one season", theme: red}` plus `duration:` |
-| Photos / stat cards | Any `.png/.jpg` with `duration:`. With `fit: fill` it gets a slow push-in |
-| Captions | `text:` per clip. Long lines wrap automatically, and quotes and colons are safe to use |
-| Hook | `hook:` shows over the first `hook_seconds` |
-| Watermark | `handle:` shows small near the top and on the end card |
-| Credit line | `credit:` per clip |
-| Transitions | `cut`, or any ffmpeg `xfade` name (`fade`, `slideleft`, `wipeup`, …) |
-| Music | Loops to length, ducks under commentary/crowd and fades out at the end |
-| Loudness | Normalised to -14 LUFS so the reel isn't quieter than the next one in the feed |
-| Safe zones | Text stays clear of the areas Instagram's UI covers (top ~220 px, bottom ~420 px) |
+| `slowmo: {at: 1.2, length: 0.9, speed: 0.35}` | Normal speed, then slow-motion on the shot, then normal again, all inside one clip (`at` = seconds after `start`) |
+| `beat_sync: true` | Snaps every cut to the song's beat (tempo detected automatically). `beats_per_cut: 2` cuts less often |
+| `fit: blur` / `fill` / `fit` | 16:9 → 9:16: video over a blurred copy of itself / full-screen crop / letterbox |
+| `zoom: 1.3` | Punch in closer to the batter |
+| `focus_x: 0.4` | Where to crop (0 = left, 1 = right). Use it to keep him in frame when the batter isn't centred |
+| `grade: punchy` / `cinematic` / `bw` | Colour grade, for the whole reel or per clip (`bw` works well for "the bad days" sections) |
+| `smooth: true` | Motion-interpolated slow-mo, for 25/30 fps sources. Much smoother, but slow to render (about 1 min per second of slow-mo) |
+| `transition: {type: cut}` | Hard cuts (best on the beat). `fadewhite` gives a flash, and `fade`, `slideleft`, `zoomin` and any other ffmpeg xfade work too |
+| `text:` / `credit:` | Caption / small credit line on a clip, kept clear of Instagram's UI |
+| `hook:` | Opening text over the first `hook_seconds` |
+| `card: {kicker, big, text, theme}` | A short generated stat card (1–1.5s) as a story beat between clips |
+| `source_volume`, `music_volume`, `duck` | Audio mix. When the music is baked in, it ducks under crowd noise or commentary |
+| `music_in_output: false` | Use the song only to time the cuts, then add it in-app |
 
-Tip: in-app trending audio often outperforms a baked-in track. In that case, render with
-`music:` removed and `source_volume: 0.3`, then add the sound in Instagram (or the Edits app) before posting.
+Output: 1080×1920, 30 fps, H.264, AAC, -14 LUFS, plus `<name>.cover.jpg`.

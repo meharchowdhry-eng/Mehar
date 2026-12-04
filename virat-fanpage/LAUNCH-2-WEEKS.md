@@ -2,6 +2,11 @@
 
 Batch everything **before** Day 1, so you post daily without scrambling.
 
+> **Update: the reels are now footage-led.** The shot tables below were the first, stats-heavy version.
+> The current shot lists are in `edits/r01…r14-*.yaml`. There, each clip is a specific batting moment
+> (`find:`), with slow-mo on the shot, cuts on the beat, and stat cards cut down to 1–1.5s story beats.
+> The hooks, alt hooks, voiceovers, captions, hashtags and schedule below all still apply.
+
 **How to read each reel**
 - **Hook:** the on-screen text for the first ~2s, which goes in `hook:` in the YAML. *Alt hooks* are for Trial Reels: test them on non-followers and keep the winner.
 - **Shots:** timings, the visual and the on-screen caption, which goes in `text:` per clip. "Card" means a stat card you make in Canva or Figma at 1080×1920.
@@ -347,7 +352,9 @@ Use the same template for every carousel: navy background, gold numbers, white t
 
 - [ ] Make one Canva template for stat cards (1080×1920) and one for carousels (1080×1350), then duplicate them for every post
 - [ ] Fact-check every ⚑ on ESPNcricinfo and replace it with the confirmed number
-- [x] One YAML per reel is in `edits/r01…r14`, and draft renders are in `drafts/`
+- [x] One footage-led YAML per reel is in `edits/r01…r14`
+- [ ] Collect the clips each YAML's `find:` lines ask for into `assets/clips/<reel>/` (see STRATEGY.md §2a)
+- [ ] Pick a song per reel, save it to `assets/music/<reel>.mp3`, and set `music_start`
 - [ ] Fix any ⚑ numbers in the YAMLs (see each file's `fact_check:` notes), swap in footage where `swap_for_footage:` suggests it, then re-render:
       `for f in edits/r*.yaml; do python stitch.py render $f; done`
 - [ ] Add trending audio in-app at posting time, not in the render

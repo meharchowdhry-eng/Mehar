@@ -58,9 +58,33 @@ Commentary on a clip *helps* your case but does not guarantee anything.
 | Instagram's own Remix / Share-to-Story of his or RCB's posts | Trending audio from the in-app library (fine in-app, but don't bake it into the file) | AI deepfakes, AI voice clones, fake quotes |
 | Text-on-screen quotes with the source named | | Selling merch or promotions that use his name or face |
 
-**Practical rule:** at least half of every reel should be *yours*: your graphics, your voice,
-your footage, your analysis. Keep any broadcast-style clip short and make it the evidence
-for your point, not the whole video.
+**Practical rule:** the edit has to be *yours*. That means your selection, your cutting on the beat,
+your captions and story, your slow-mo on the key moment. Never re-upload a highlights package
+as it is. The more of the footage you shot yourself or have permission for, the safer the account.
+
+### 2a. Getting batting footage
+
+Batting footage is what people follow a Kohli page for. Stats alone won't carry it. Here are the realistic
+sources, from safest to riskiest:
+
+1. **Shoot it yourself. This is the most valuable footage you can have.** Original fan-cam of Kohli batting
+   regularly goes viral because nobody else has that angle.
+   - When: IPL season (roughly March to May, at RCB home games at Chinnaswamy and nearby away games), ODI series in India,
+     RCB practice sessions and open nets, and fan events.
+   - How: sit square of the wicket, high in the stands, for the best batting angle. Shoot 4K at 60 fps (it gives clean
+     slow-mo and room to crop), keep the phone steady on the rail, and start recording before the bowler runs in.
+   - Also film the crowd's reaction, chants, his walk out to bat and his warm-ups. These make great hook clips.
+2. **Instagram Remix.** Remix his, RCB's, BCCI's or ICC's public reels where remix is turned on. The platform licenses
+   that use, and your reaction or analysis sits next to their clip.
+3. **Other fan-cam creators, with permission.** DM people who post stadium footage, ask to use a clip, and credit them.
+   Offer a **Collab post**: they get reach and you get footage legally. This is also one of the best growth levers (§7).
+4. **Licensed editorial video** (Getty, Reuters). It's legal, but expensive, and live match action is rarely available because of broadcast rights.
+5. **Broadcast footage** (JioHotstar / Star Sports / ICC / BCCI). This is what most Kohli edit pages use. It is also
+   why many of them get reels muted or removed, or lose the account after repeated strikes. If you use it, that's your
+   decision and your risk. Keep each clip short, build a real edit around it (story, captions, beat-cut,
+   slow-mo), and credit the source. Don't post full overs or highlights packages.
+
+I won't download or extract broadcast footage for you. `stitch.py` edits whatever clips you put in `assets/clips/`.
 
 **Personality rights:** Indian courts have granted several celebrities injunctions against
 unauthorised commercial use of their name, image and voice. A fan page that comments is fine.
