@@ -2,6 +2,7 @@
 
 - **[STRATEGY.md](STRATEGY.md)**: the growth playbook. It covers positioning, copyright rules, content pillars, hooks, posting cadence, the 90-day plan and the metrics to watch.
 - **`stitch.py`**: turns a short YAML edit list into a finished 9:16 Reel.
+- **[LAUNCH-2-WEEKS.md](LAUNCH-2-WEEKS.md)**: scripts for the first 14 reels and 6 carousels, with a posting schedule.
 - **`edits/example.yaml`**: a template edit list.
 
 ## Setup
