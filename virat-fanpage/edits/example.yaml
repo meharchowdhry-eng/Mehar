@@ -1,0 +1,42 @@
+# Example edit list: "Chase Master" reel (~25s).
+# Paths are relative to this file. Times are in seconds (12.5) of the source clip.
+# Render:  python ../stitch.py render example.yaml
+
+output: ../out/chase-master.mp4
+handle: "@your_handle"            # shown small near the top and on the end card
+hook: "He doesn't chase targets. He hunts them."   # first 2.5s; this decides whether people stay
+hook_seconds: 2.5
+fit: blur                          # default for 16:9 footage: blur | fill | fit
+
+music: ../assets/music/track.mp3   # use a track you have the rights to (or add trending audio in-app instead)
+music_volume: 0.45
+source_volume: 1.0                 # crowd/commentary; music ducks under it automatically
+duck: true
+
+transition: {type: fade, duration: 0.25}   # cut | fade | slideleft | circleopen | wipeup | ... (any ffmpeg xfade)
+
+clips:
+  - src: ../assets/clips/your-own-stadium-video.mp4   # footage you shot / licensed / have permission for
+    start: 3.0
+    end: 6.5
+    text: "Required rate: 9.2"
+  - src: ../assets/clips/cover-drive.mp4
+    start: 10.0
+    end: 12.0
+    speed: 0.5                       # slow-mo for the money shot
+    text: "That cover drive."
+    credit: "Video: @original_creator (with permission)"
+  - src: ../assets/stat-cards/odi-chases.png   # your own graphic (make these in Canva/Figma)
+    duration: 3.0
+    fit: fill
+  - src: ../assets/clips/celebration.mp4
+    start: 0.0
+    end: 3.0
+    fit: fill
+
+end_card:
+  text: "Follow for a Kohli edit every day"
+  duration: 2.0
+  color: "0x0B1B3F"
+
+cover_at: 1.0   # frame (seconds) saved as out/<name>.cover.jpg for the grid thumbnail
