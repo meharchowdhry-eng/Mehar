@@ -89,6 +89,14 @@ GRADES = {
     "cinematic": ("eq=contrast=1.08:saturation=0.95,"
                   "colorbalance=rs=-0.05:bs=0.06:rh=0.06:bh=-0.05,vignette=PI/5"),
     "bw": "hue=s=0,eq=contrast=1.25",
+    "hype": ("eq=contrast=1.2:saturation=1.45:gamma=0.95,"
+             "colorbalance=rs=-0.06:bs=0.08:rh=0.08:bh=-0.06,unsharp=5:5:0.7,"
+             "vignette=PI/4.5,noise=alls=7:allf=t"),
+}
+
+STYLES = {  # `style: adrenaline` fills in these defaults (anything set in the YAML wins)
+    "adrenaline": {"grade": "hype", "zoom": 1.15, "impact": True, "sfx": True,
+                   "crowd_swell": True, "ease": True, "ramp_in": 1.4, "ramp_out": 1.6},
 }
 
 
@@ -119,30 +127,105 @@ def atempo_chain(speed):
     return ",".join(chain)
 
 
-def video_parts(clip, src_len):
-    """Split a clip into [src_start, src_end, speed] parts so `slowmo:` windows can sit
-    inside a clip (normal -> slow on the shot -> normal)."""
+def video_parts(clip, src_len, cfg=None):
+    """Split a clip into [src_start, src_end, speed, flag] parts.
+
+    A `slowmo:` window gives: ramp in (`before` speed) -> optional `freeze` -> slow-mo on the
+    shot -> ramp out (`after` speed). flag is 'impact' / 'freeze' where the hit lands."""
+    cfg = cfg or {}
     start = float(clip.get("start", 0))
     end = min(float(clip.get("end", src_len)), src_len)
     base = float(clip.get("speed", 1.0))
     wins = clip.get("slowmo") or []
     wins = [wins] if isinstance(wins, dict) else wins
-    parts, cur = [], start
+    parts, cur, tail = [], start, base
     for w in sorted(wins, key=lambda w: float(w["at"])):
         a = max(cur, start + float(w["at"]))
         b = min(end, a + float(w.get("length", 1.0)))
         if a > cur:
-            parts.append([cur, a, base])
+            parts.append([cur, a, float(w.get("before", cfg.get("ramp_in", base))), None])
         if b > a:
-            parts.append([a, b, float(w.get("speed", 0.4))])
-        cur = max(cur, b)
+            if w.get("freeze"):
+                parts.append([a, a + 0.06, 0.06 / float(w["freeze"]), "freeze"])
+            parts.append([a, b, float(w.get("speed", 0.4)), None if w.get("freeze") else "impact"])
+        cur, tail = max(cur, b), float(w.get("after", cfg.get("ramp_out", base)))
     if end > cur + 1e-3:
-        parts.append([cur, end, base])
+        parts.append([cur, end, tail, None])
+    if clip.get("ease", cfg.get("ease", False)):
+        parts = ease(parts)
     return parts
 
 
+def ease(parts):
+    """Soften speed changes: carve ~0.15s off the faster side into two in-between speeds."""
+    out = [list(p) for p in parts]
+    i = 0
+    while i < len(out) - 1:
+        p, q = out[i], out[i + 1]
+        if "freeze" in (p[3], q[3]) or abs(p[2] - q[2]) < 0.05:
+            i += 1
+            continue
+        r = q[2] / p[2]
+        mids = [p[2] * r ** (1 / 3), p[2] * r ** (2 / 3)]
+        if p[2] > q[2] and p[1] - p[0] > 0.3:        # slowing down: carve the tail of p
+            e = min(0.15, (p[1] - p[0]) / 3)
+            c = p[1] - e
+            new = [[c, c + e / 2, mids[0], None], [c + e / 2, p[1], mids[1], None]]
+            p[1] = c
+            out[i + 1:i + 1] = new
+            i += 3
+        elif q[2] > p[2] and q[1] - q[0] > 0.3:      # speeding up: carve the head of q
+            e = min(0.15, (q[1] - q[0]) / 3)
+            c = q[0] + e
+            new = [[q[0], q[0] + e / 2, mids[0], None], [q[0] + e / 2, c, mids[1], None]]
+            q[0] = c
+            out[i + 1:i + 1] = new
+            i += 3
+        else:
+            i += 1
+    return out
+
+
 def parts_dur(parts):
-    return sum((b - a) / sp for a, b, sp in parts)
+    return sum((p[1] - p[0]) / p[2] for p in parts)
+
+
+def impact_times(parts):
+    t, out = 0.0, []
+    for p in parts:
+        if p[3] in ("impact", "freeze"):
+            out.append(t)
+        t += (p[1] - p[0]) / p[2]
+    return out
+
+
+def make_sfx(tmp):
+    """Original whoosh + hit, synthesised (no third-party samples)."""
+    import numpy as np, wave
+    sr, rng = 48000, np.random.default_rng(18)
+
+    def save(name, x):
+        x = x / (np.abs(x).max() + 1e-9) * 0.7
+        st = np.stack([x, x], 1)
+        with wave.open(str(tmp / name), "wb") as w:
+            w.setnchannels(2); w.setsampwidth(2); w.setframerate(sr)
+            w.writeframes((st * 32767).astype(np.int16).tobytes())
+
+    n = int(0.45 * sr); t = np.arange(n) / sr
+    noise, y, acc = rng.normal(0, 1, n), np.zeros(n), 0.0
+    k = 0.01 + 0.25 * (t / t[-1]) ** 2           # opening filter = rising whoosh
+    for i in range(n):
+        acc += k[i] * (noise[i] - acc); y[i] = acc
+    save("whoosh.wav", y * (t / t[-1]) ** 2.5)
+
+    n = int(0.9 * sr); t = np.arange(n) / sr
+    boom = np.sin(2 * np.pi * np.cumsum(38 + 70 * np.exp(-t * 25)) / sr) * np.exp(-t * 5)
+    crack = rng.normal(0, 1, n) * np.exp(-t * 70)
+    tail, acc = np.zeros(n), 0.0
+    nz = rng.normal(0, 1, n)
+    for i in range(n):
+        acc += 0.05 * (nz[i] - acc); tail[i] = acc
+    save("hit.wav", np.tanh(1.6 * boom) + 0.5 * crack + 0.6 * tail * np.exp(-t * 4))
 
 
 def resolve(cfg, p):
@@ -159,7 +242,7 @@ def plan_clips(cfg):
             continue
         src = resolve(cfg, clip["src"])
         if not src.exists():
-            guess = parts_dur(video_parts(clip, float(clip["end"]))) if "end" in clip \
+            guess = parts_dur(video_parts(clip, float(clip["end"]), cfg)) if "end" in clip \
                 else float(clip.get("duration", 2.5))
             print(f"  ! clip {i + 1}: MISSING {src.name}; rendering a placeholder")
             plans.append({"kind": "missing", "dur": guess, "src": src})
@@ -167,7 +250,7 @@ def plan_clips(cfg):
             plans.append({"kind": "image", "dur": float(clip.get("duration", 3.0)), "src": src})
         else:
             info = probe(src)
-            parts = video_parts(clip, info["duration"])
+            parts = video_parts(clip, info["duration"], cfg)
             plans.append({"kind": "video", "src": src, "info": info, "parts": parts,
                           "dur": parts_dur(parts)})
     return plans
@@ -177,7 +260,7 @@ def set_dur(p, new):
     if p["kind"] != "video":
         p["dur"] = new
         return
-    a, b, sp = p["parts"][-1]   # stretch/shrink the tail of the clip
+    a, b, sp = p["parts"][-1][:3]   # stretch/shrink the tail of the clip
     p["parts"][-1][1] = min(p["info"]["duration"], max(a + 0.05, b + (new - p["dur"]) * sp))
     p["dur"] = parts_dur(p["parts"])
 
@@ -268,6 +351,7 @@ def render_segment(i, clip, plan, cfg, tmp, font):
               f"zoompan=z='min(zoom+0.0007,1.08)':d={frames}:s={W}x{H}:fps={FPS}"
               if mode == "fill" else f"[0:v]{fit_filter(mode, fx, fy, zoom)}")
         af = "[1:a]aresample=48000"
+        hits = []
     else:
         parts = plan["parts"]
         s0, s1 = parts[0][0], parts[-1][1]
@@ -281,22 +365,61 @@ def render_segment(i, clip, plan, cfg, tmp, font):
         v = [f"[0:v]split={k}" + "".join(f"[vs{j}]" for j in range(k))]
         a = [f"[{a_in}]aresample=48000,aformat=channel_layouts=stereo,asplit={k}"
              + "".join(f"[as{j}]" for j in range(k))]
-        for j, (pa, pb, sp) in enumerate(parts):
+        for j, (pa, pb, sp, flag) in enumerate(parts):
             ra, rb = pa - s0, pb - s0
+            if flag == "freeze":   # hold one frame
+                hold = (pb - pa) / sp
+                v.append(f"[vs{j}]trim=start={ra:.3f}:end={rb:.3f},select='eq(n,0)',setpts=PTS-STARTPTS,"
+                         f"tpad=stop_mode=clone:stop_duration={hold:.3f},trim=duration={hold:.3f}[vp{j}]")
+                a.append(f"[as{j}]atrim={ra:.3f}:{rb:.3f},asetpts=PTS-STARTPTS,volume=0,"
+                         f"apad=whole_dur={hold:.3f},atrim=0:{hold:.3f}[ap{j}]")
+                continue
             interp = (f",minterpolate=fps={FPS / sp:.3f}:mi_mode=mci:mc_mode=aobmc:vsbmc=1"
                       if smooth and sp < 1 else "")
             v.append(f"[vs{j}]trim=start={ra:.3f}:end={rb:.3f},setpts=PTS-STARTPTS{interp},"
-                     f"setpts=PTS/{sp}[vp{j}]")
-            tempo = "" if sp == 1 else "," + atempo_chain(sp)
+                     f"setpts=PTS/{sp:.4f}[vp{j}]")
+            tempo = "" if abs(sp - 1) < 1e-3 else "," + atempo_chain(sp)
             a.append(f"[as{j}]atrim={ra:.3f}:{rb:.3f},asetpts=PTS-STARTPTS{tempo}[ap{j}]")
         v.append("".join(f"[vp{j}]" for j in range(k)) + f"concat=n={k}:v=1:a=0[vc]")
         a.append("".join(f"[ap{j}]" for j in range(k)) + f"concat=n={k}:v=0:a=1[ac]")
         vf = ";".join(v) + f";[vc]{fit_filter(mode, fx, fy, zoom)}"
         af = ";".join(a) + ";[ac]anull"
+        hits = impact_times(parts) if clip.get("impact", cfg.get("impact", False)) else []
 
     if grade:
         vf += "," + grade
-    vf += f",fps={FPS},format=yuv420p,setsar=1"
+    vf += f",fps={FPS}"
+    sfx_inputs = []
+    if hits:   # impact: zoom punch + shake + white flash + RGB split on each hit
+        on = lambda T, k: f"gte(it,{T:.3f})*exp(-(it-{T:.3f})*{k})"
+        z = "+".join(f"0.16*{on(T, 7)}" for T in hits)
+        sh = "+".join(on(T, 9) for T in hits)
+        vf += (f",zoompan=z='1.02+{z}':x='iw/2-iw/zoom/2+14*sin(it*71)*({sh})'"
+               f":y='ih/2-ih/zoom/2+14*cos(it*53)*({sh})':d=1:s={W}x{H}:fps={FPS}")
+        for T in hits:
+            vf += (f",drawbox=x=0:y=0:w=iw:h=ih:color=white@0.8:t=fill:enable='between(t,{T:.3f},{T + 0.07:.3f})'"
+                   f",rgbashift=rh=-12:bh=12:enable='between(t,{T:.3f},{T + 0.3:.3f})'")
+        if clip.get("impact_text"):
+            vf += "," + text_filter(clip["impact_text"], tmp, font, 190, "(h-text_h)/2-120", box=False,
+                                    enable=f"between(t,{hits[0]:.3f},{hits[0] + 0.9:.3f})")
+        if cfg.get("crowd_swell"):   # lift the crowd roar after each hit
+            sw = "+".join(f"1.2*between(t,{T:.3f},{T + 1.8:.3f})" for T in hits)
+            af += f",volume='1+{sw}':eval=frame"
+        if clip.get("sfx", cfg.get("sfx", False)):
+            n_in = 2 if (kind != "image" and not plan["info"]["has_audio"]) else 1
+            if kind == "image":
+                n_in = 2
+            for T in hits:
+                sfx_inputs += [("whoosh.wav", max(0.0, T - 0.45)), ("hit.wav", T)]
+            for f_, _ in sfx_inputs:
+                inputs += ["-i", str(tmp / f_)]
+            mix = "".join(f"[sx{j}]" for j in range(len(sfx_inputs)))
+            af += "[am];" + ";".join(f"[{n_in + j}:a]adelay={int(d * 1000)}:all=1,volume=0.9[sx{j}]"
+                                      for j, (_, d) in enumerate(sfx_inputs))
+            af += f";[am]{mix}amix=inputs={len(sfx_inputs) + 1}:normalize=0:duration=first"
+    if kind == "video":   # guard against a frame of rounding at the end of ramps/freezes
+        vf += ",tpad=stop_mode=clone:stop_duration=0.5"
+    vf += ",format=yuv420p,setsar=1"
     if clip.get("text"):
         vf += "," + text_filter(clip["text"], tmp, font, cfg.get("caption_size", 58),
                                 cfg.get("caption_y", "h*0.68"))
@@ -412,6 +535,8 @@ def cmd_render(cfg_path):
     cfg_path = Path(cfg_path).resolve()
     cfg = yaml.safe_load(cfg_path.read_text())
     cfg["_base"] = cfg_path.parent
+    for k, v in STYLES.get(cfg.get("style"), {}).items():
+        cfg.setdefault(k, v)
     font = cfg.get("font") or next((f for f in FONT_CANDIDATES if Path(f).exists()), None)
     if not font:
         sys.exit("No font found; set `font:` in the YAML to a .ttf/.otf path.")
@@ -433,6 +558,8 @@ def cmd_render(cfg_path):
 
     tmp = Path(tempfile.mkdtemp(prefix="reel_"))
     try:
+        if cfg.get("sfx"):
+            make_sfx(tmp)
         segs = []
         for i, clip in enumerate(cfg["clips"]):
             segs.append(render_segment(i, clip, plans[i], cfg, tmp, font))

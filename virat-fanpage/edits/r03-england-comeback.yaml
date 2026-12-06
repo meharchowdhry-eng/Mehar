@@ -8,8 +8,9 @@ handle: '@the18files'
 hook: '2014: he averaged 13 in England. Everyone wrote him off.'
 hook_seconds: 2.5
 theme: navy
+style: adrenaline   # speed ramps, impact hits (flash/zoom/shake/RGB split), whoosh+hit SFX, crowd swell. Delete for a clean edit
 fit: blur          # blur | fill (full-screen crop; use focus_x to keep him in frame) | fit
-grade: punchy      # punchy | cinematic | bw | none (per clip too)
+grade: hype        # hype | punchy | cinematic | bw | none (per clip too)
 zoom: 1.15         # slight punch-in on 16:9 footage
 music: ../assets/music/r03-england-comeback.mp3   # Slow, emotional piano or strings that lifts at the 2018 section.
 music_start: 0          # seconds into the song where the reel should start

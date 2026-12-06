@@ -8,8 +8,9 @@ handle: '@the18files'
 hook: 18 seasons. Same team. Never left.
 hook_seconds: 2.5
 theme: navy
+style: adrenaline   # speed ramps, impact hits (flash/zoom/shake/RGB split), whoosh+hit SFX, crowd swell. Delete for a clean edit
 fit: blur          # blur | fill (full-screen crop; use focus_x to keep him in frame) | fit
-grade: punchy      # punchy | cinematic | bw | none (per clip too)
+grade: hype        # hype | punchy | cinematic | bw | none (per clip too)
 zoom: 1.15         # slight punch-in on 16:9 footage
 music: ../assets/music/r07-rcb-18-years.mp3   # Emotional build; put the drop on the 2025 winning moment.
 music_start: 0          # seconds into the song where the reel should start

@@ -8,8 +8,9 @@ handle: '@the18files'
 hook: Needed 2 to win. Needed 4 for the hundred.
 hook_seconds: 2.5
 theme: navy
+style: adrenaline   # speed ramps, impact hits (flash/zoom/shake/RGB split), whoosh+hit SFX, crowd swell. Delete for a clean edit
 fit: blur          # blur | fill (full-screen crop; use focus_x to keep him in frame) | fit
-grade: punchy      # punchy | cinematic | bw | none (per clip too)
+grade: hype        # hype | punchy | cinematic | bw | none (per clip too)
 zoom: 1.15         # slight punch-in on 16:9 footage
 music: ../assets/music/r13-dubai-2025.mp3   # Build, then drop on the winning four.
 music_start: 0          # seconds into the song where the reel should start
@@ -19,7 +20,7 @@ music_in_output: false  # beat-sync to the file, then add the SAME song in Insta
 source_volume: 0.25     # keep a little crowd noise under the music
 transition: {type: cut, duration: 0.2}   # hard cuts hit harder on the beat; try fadewhite for a flash
 clips:
-  - {src: ../assets/clips/r13-dubai-2025/winning-four.mp4, start: 0.0, end: 3.0, find: 'Champions Trophy 2025 vs Pakistan, Dubai: the cover-drive four that won it and brought up 100', slowmo: {at: 0.6, length: 1.2, speed: 0.35}}
+  - {src: ../assets/clips/r13-dubai-2025/winning-four.mp4, start: 0.0, end: 3.0, find: 'Champions Trophy 2025 vs Pakistan, Dubai: the cover-drive four that won it and brought up 100', slowmo: {at: 0.6, length: 1.2, freeze: 0.5, speed: 0.35}, impact_text: FOUR}
   - {src: ../assets/clips/r13-dubai-2025/build-1.mp4, start: 0.0, end: 1.5, find: A boundary from earlier in the innings, text: Dubai. vs Pakistan.}
   - {src: ../assets/clips/r13-dubai-2025/build-2.mp4, start: 0.0, end: 1.5, find: Another shot from the innings}
   - {card: {big: '2', text: to win}, duration: 1.2}

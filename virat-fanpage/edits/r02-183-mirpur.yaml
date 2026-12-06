@@ -8,8 +8,9 @@ handle: '@the18files'
 hook: 'Pakistan made 329. Kohli said: fine.'
 hook_seconds: 2.5
 theme: navy
+style: adrenaline   # speed ramps, impact hits (flash/zoom/shake/RGB split), whoosh+hit SFX, crowd swell. Delete for a clean edit
 fit: blur          # blur | fill (full-screen crop; use focus_x to keep him in frame) | fit
-grade: punchy      # punchy | cinematic | bw | none (per clip too)
+grade: hype        # hype | punchy | cinematic | bw | none (per clip too)
 zoom: 1.15         # slight punch-in on 16:9 footage
 music: ../assets/voiceover/r02-183-mirpur.m4a   # record the VO from LAUNCH-2-WEEKS.md
 music_volume: 1.0
@@ -18,7 +19,7 @@ duck: false
 source_volume: 0.15     # crowd bed under the voiceover; add a quiet track in-app if you want
 transition: {type: fade, duration: 0.2}   # hard cuts hit harder on the beat; try fadewhite for a flash
 clips:
-  - {src: ../assets/clips/r02-183-mirpur/best-drive.mp4, start: 0.0, end: 2.5, find: 'The best-looking cover drive from the 183 (Mirpur, Asia Cup 2012)', slowmo: {at: 0.6, length: 1.0, speed: 0.4}}
+  - {src: ../assets/clips/r02-183-mirpur/best-drive.mp4, start: 0.0, end: 2.5, find: 'The best-looking cover drive from the 183 (Mirpur, Asia Cup 2012)', slowmo: {at: 0.6, length: 1.0, speed: 0.4}, impact_text: FOUR}
   - {card: {big: '330', text: to win vs Pakistan}, duration: 1.5}
   - {src: ../assets/clips/r02-183-mirpur/early-wicket.mp4, start: 0.0, end: 2.0, find: Gambhir's early dismissal (India 0/1), text: 0/1}
   - {src: ../assets/clips/r02-183-mirpur/singles.mp4, start: 0.0, end: 3.0, find: 'Kohli working singles into gaps, running hard', text: 'Phase 1: rotate'}

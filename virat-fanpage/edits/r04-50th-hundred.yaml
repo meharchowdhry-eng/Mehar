@@ -8,8 +8,9 @@ handle: '@the18files'
 hook: Sachin's record stood for 10 years. Then Wankhede happened.
 hook_seconds: 2.5
 theme: navy
+style: adrenaline   # speed ramps, impact hits (flash/zoom/shake/RGB split), whoosh+hit SFX, crowd swell. Delete for a clean edit
 fit: blur          # blur | fill (full-screen crop; use focus_x to keep him in frame) | fit
-grade: punchy      # punchy | cinematic | bw | none (per clip too)
+grade: hype        # hype | punchy | cinematic | bw | none (per clip too)
 zoom: 1.15         # slight punch-in on 16:9 footage
 music: ../assets/music/r04-50th-hundred.mp3   # Big emotional build. Put the drop on the 50th-hundred moment (clip 1).
 music_start: 0          # seconds into the song where the reel should start
@@ -19,7 +20,7 @@ music_in_output: false  # beat-sync to the file, then add the SAME song in Insta
 source_volume: 0.25     # keep a little crowd noise under the music
 transition: {type: cut, duration: 0.2}   # hard cuts hit harder on the beat; try fadewhite for a flash
 clips:
-  - {src: ../assets/clips/r04-50th-hundred/the-50th.mp4, start: 0.0, end: 3.5, find: 'World Cup semi-final 2023, Wankhede: the run that brings up the 50th hundred + the celebration', slowmo: {at: 0.8, length: 1.5, speed: 0.45}}
+  - {src: ../assets/clips/r04-50th-hundred/the-50th.mp4, start: 0.0, end: 3.5, find: 'World Cup semi-final 2023, Wankhede: the run that brings up the 50th hundred + the celebration', slowmo: {at: 0.8, length: 1.5, freeze: 0.5, speed: 0.45}, impact_text: '50'}
   - {card: {big: '49'}, duration: 1.0}
   - {card: {big: '50', theme: gold}, duration: 1.0}
   - {src: ../assets/clips/r04-50th-hundred/shot-1.mp4, start: 0.0, end: 1.5, find: A boundary from the same innings}
